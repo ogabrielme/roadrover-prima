@@ -48,17 +48,17 @@ Example, next track on device 1:
 | Type | Function | Payload | Source |
 |---|---|---|---|
 | `0000` | Start | None | `[car]` |
-| `0001` | Stop | | `[code]` |
+| `0001` | Stop | None | `[code 00062b90]` |
 | `0003` | Dial | Device, `0`, number | `[car]`, `[code 00065610]` |
 | `0004` | End call | Device | `[car]` |
 | `0005` | Answer call | Device | `[code]` |
 | `0006` | Reject call | Device | `[code]` |
 | `0007` | Send DTMF | Device, character | `[code 000656f4]` |
 | `0008` | Transfer call audio | Device | `[car]`, `[code 00056e7c]` |
-| `000C` | Volume | | `[code]` |
+| `000C` | Volume | 2 words. `Manager.exe` sends `1`, `D` and `2`, `F` | `[code 00052c10]` |
 | `000F` | Voice assistant | Device, `0` to open | `[car]`, `[code 00051560]` |
 | `0027` | Download phone book | See [Phone book](#phone-book) | `[car]`, `[code 000514c8]` |
-| `002A` | Cancel phone book download | | `[code 00054ef8]` |
+| `002A` | Cancel phone book download | Device | `[code 00054ef8]` |
 | `0035` | Start audio stream | Device | `[code 00051460]` |
 | `0036` | Close audio stream | Device | `[code 00051490]` |
 | `0050` | Music control | Device, command. See [Music](#music) | `[car]` |
@@ -69,8 +69,8 @@ Example, next track on device 1:
 | `015D` | Connect profile | Device, profile | `[car]` |
 | `015E` | Disconnect profile | Device, profile | `[car]` |
 | `015F` | Authorize profile | Device, profile, `1` accept or `0` reject | `[car]`, `[code 00052c38]` |
-| `0161` | Start discovery | | `[code]` |
-| `0162` | Stop discovery | | `[code]` |
+| `0161` | Start discovery | `8`, `0040`, `0`: maximum number of devices and class of device, telephony | `[code 000538f8]` |
+| `0162` | Stop discovery | None | `[code 00062e54]` |
 | `0163` | PIN reply | Device, `1`, length, PIN in 16 characters | `[code 00052a04]` |
 | `0164` | Read module version | None. Answered by `055C` | `[car]` |
 
@@ -107,12 +107,57 @@ Example, next track on device 1:
 | `0558` | Profile authorization request | Device, profile. Answered with `015F` | `[car]` |
 | `0559` | Discovery finished | | `[code]` |
 | `055A` | PIN request | Device. Answered with `0163` | `[code]` |
+| `055B` | Discovered device | Number, name | `[code 0005084c]` |
 | `055C` | Module version | Part number, text | `[car]` |
 | `055D` | Paired device changed | Device, name | `[car]` |
 
 Durations and positions are in milliseconds, with the most significant word first.
 
-The following events were received but their meaning is unknown: `0402`, `040A`, `0412`, `045E`, `0561`, `0562` `[car]`. `0412` was received once, after ending a call.
+The following events are received but ignored by `Manager.exe`, so their meaning is not confirmed. The first word is the device:
+
+| Type | Values | Observations `[car]` | Possible meaning `[hypothesis]` |
+|---|---|---|---|
+| `0402` | `7` to `E` | About 0.7 s after `0435` | Volume set by the phone, from 0 to 15 |
+| `040A` | `0` | After connecting HFP, together with `0409` and `040B` | Roaming, the HFP indicator between signal and battery |
+| `0412` | `0` | In all 8 occurrences, within 0.3 s of the reply to `0004` | End of the call requested by the head unit |
+| `045E` | `1` | During music playback | |
+| `0561` | `1` | Before and after connecting each profile | State of the radio link |
+| `0562` | `0`, `0180`, `0320` | Any time while connected | Interval of the low-power mode, in units of 0.625 ms |
+
+## ROM variant
+
+The ROM variant uses other message types with the same functions. `Manager.exe` builds each request with the ROM type, and converts it for the Flash variant in `00050e48` `[code]`. This variant was not tested.
+
+- The reply to a request uses its type plus `0100`.
+- Events use `02xx`.
+
+| Request | Flash | ROM | Request | Flash | ROM |
+|---|---|---|---|---|---|
+| Start | `0000` | `00` | Volume | `000C` | `16` |
+| Stop | `0001` | `01` | Voice assistant | `000F` | `19` |
+| Read paired device | `0159` | `06` | Download phone book | `0027` | `1C` |
+| Pair | `015A` | `08` | Cancel phone book download | `002A` | `20` |
+| Delete paired device | `015B` | `09` | Start audio stream | `0035` | `21` |
+| Connect profile | `015D` | `0B` | Close audio stream | `0036` | `22` |
+| Disconnect profile | `015E` | `0C` | Music control | `0050` | `23` |
+| Dial | `0003` | `0D` | Authorize profile | `015F` | `24` |
+| End call | `0004` | `0E` | Start discovery | `0161` | `26` |
+| Answer call | `0005` | `0F` | Stop discovery | `0162` | `27` |
+| Reject call | `0006` | `10` | PIN reply | `0163` | `28` |
+| Send DTMF | `0007` | `11` | Read module version | `0164` | `29` |
+| Transfer call audio | `0008` | `12` | | | |
+
+Events with the same handler in both variants `[code 00050958, 000561b8]`:
+
+| Flash | ROM | Flash | ROM | Flash | ROM |
+|---|---|---|---|---|---|
+| `0403` | `0204` | `0428` | `020E` | `0558` | `021B` |
+| `0404` | `0205` | `0435` | `0216` | `0559` | `021C` |
+| `0405` | `0206` | `0436` | `0217` | `055A` | `021D` |
+| `040D` | `0224` | `0437` | `0219` | `055B` | `021E` |
+| `0426` | `020C` | `0450` | `0218` | `055C` | `0226` |
+| `0427` | `020D` | `0556` | `0201` | `055D` | `0208` |
+| | | `0557` | `0203` | | |
 
 ## Result codes
 
@@ -346,9 +391,9 @@ Memory exhaustion is a possible cause `[hypothesis]`. To avoid interruptions, li
 
 ## Open questions
 
-- Meaning of the unidentified events
+- Meaning of the events ignored by `Manager.exe`
 - Function of `0053`, which returns success without a visible effect
-- Payloads of `0001`, `000C`, `002A`, `0161` and `0162`
+- Meaning of the first word of `000C`
 - Remaining words of `0159` replies, `0426`, `0454` and `0459`
 - Behavior of incoming calls
-- Message types of the ROM variant
+- Payloads of the ROM variant, which were not compared

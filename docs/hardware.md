@@ -60,6 +60,17 @@ USB throughput is limited by the head unit. Each request takes at least 3 ms, so
 
 `Manager.exe` opens `COM0:` and `COM2:` for exclusive access. Other programs can only open them after it is closed.
 
+Other devices can be connected to ports set in the `Config.ini` of `Manager.exe`. All are disabled (`-1`) on the tested unit `[car]`:
+
+| Setting | Device | Parameters | Source |
+|---|---|---|---|
+| `hud_port` | Head-up display, with the [frame format of the MCU](mcu-protocol.md#frame-format) | 57600 | `[code 00130e78]` |
+| `car_device_port` | Mouse of the vehicle, with the same frame format | 38400 | `[code 001318f4]` |
+| `bd_port` | `TD3017A` module | 9600 | `[code 00136bac]` |
+| `car_recorder_port` | Dash camera, `STK` or `Zoran` | Not analyzed | `[code 00131068]` |
+| `tpms_com_port` | Tire pressure receiver, several models | Not analyzed | `[code 001314c8]` |
+| `dab_port` | Digital radio (DAB) | Not analyzed | `[code 0001e8a0]` |
+
 ## I2C
 
 | Bus | Address (7-bit) | Device | Source |
@@ -70,6 +81,18 @@ USB throughput is limited by the head unit. Each request takes at least 3 ms, so
 | `I2C1:` | `6C` | TDA7801, amplifier | `[car]` |
 | `I2C2:` | `1A` | Audio converter | `[car]` |
 | `I2C2:` | `10`, `11` | Apple authentication coprocessor, probed by `Manager.exe`. No response on the tested unit | `[code 001d1344]`, `[car]` |
+
+`Manager.exe` also supports the devices below, used on other models. None appeared in the recordings of the tested unit `[car]`:
+
+| Bus | Address (7-bit) | Device | Source |
+|---|---|---|---|
+| `I2C1:` | `34` | TAS3204, audio DSP | `[code 001e3c58]` |
+| `I2C1:` | `44` | TDA7419, audio processor | `[code 001efc10]` |
+| `I2C1:` | `46` | TDA7415, audio processor | `[code 001e3440]` |
+| `I2C1:` | `61` | Radio tuner | `[code 001ee53c]` |
+| `I2C1:` | `48` | Input selector called `R2S`, used when the AKM is absent | `[code 001eacec, 0008ff54]` |
+| `I2C1:` | `52` | Not identified | `[code 001e8dbc]` |
+| `I2C2:` | `1F` | Audio codec, used for navigation | `[code 001a3dcc]` |
 
 Transfers use `DeviceIoControl` with control code `220004`. The input buffer is `NULL`, and the 60-byte request below is passed as the output buffer `[code 0019ed74, 0019eed8, 0019f3d4]`. All fields are 32 bits wide.
 
@@ -99,13 +122,18 @@ A successful return does not confirm that the device received the data: writes s
 
 ## GPIO
 
-GPIO is accessed through `RDO1:` with control code `220404` and four 32-bit values: group, pin, direction (1 output, 0 input) and level `[code 0019e838, 0019e89c]`.
+GPIO is accessed through `RDO1:` with control code `220404` and four 32-bit values: group, pin (both in decimal below), direction (1 output, 0 input) and level `[code 0019e838, 0019e89c]`.
 
 | Group | Pin | Function | Source |
 |---|---|---|---|
 | 0 | 7 | Backlight. Output low turns it off, input turns it on. Touch remains active while off | `[code 001a3a24, 001a39e8]`, `[car]` |
+| 0 | 6 | Set to output 0 by the model `I64P3` only | `[code 0007d010]` |
+| 2 | 0, 7 | Pulses sent to pin 7, followed by a change of direction of pin 0. Function not identified | `[code 001a3c20]` |
+| 2 | 4 | Input. Bluetooth module variant: 0 ROM, 1 Flash | `[code 001a3c8c]` |
 | 2 | 5 | Audio path: 1 external input, 0 Windows | `[car]` |
+| 2 | 6 | Output, set before the Bluetooth module is detected. Function not identified | `[code 001a3c8c]` |
 | 2 | 8 | Mute: 1 muted, 0 unmuted | `[code 001a3960, 001a39a8]`, `[car]` |
+| 2 | 17, 18 | Inputs. Transfers to the Apple coprocessor wait until both are 0 | `[code 001cefc4]` |
 
 ## Panel buttons
 

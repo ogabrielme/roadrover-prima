@@ -26,6 +26,7 @@ This repository documents the hardware interfaces and serial protocols used by t
 | [Video](docs/video.md) | Source switching, reverse camera, TW88 registers |
 | [Boot process and recovery](docs/boot-and-recovery.md) | Autorun, custom software, backup, recovery |
 | [Analyzing `Manager.exe`](docs/analyzing-manager.md) | Method, starting points and a complete example |
+| [Coverage](docs/coverage.md) | Status of each command, message and chip: confirmed, read in the code, partial or unknown |
 | [Firmware archive index](docs/firmware-archive.md) | System images, interface packages and documents available on third-party sites |
 
 ## Tools
