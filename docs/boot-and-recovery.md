@@ -79,6 +79,8 @@ Back up the internal storage before making any change. A complete backup covers:
 - The full `DSK1:` device, which also contains Windows and the registry
 - The raw NAND chip, including the 56 blocks not exposed by Windows
 
+[File collector](../tools/file_collector/README.md) copies the files and the registry. [Memory dump](../tools/memory_dump/README.md) copies `DSK1:` and the raw chip.
+
 A raw copy of the chip took 4 min 33 s `[car]`. Restoring a full image was not tested. The MCU firmware is not included in any of these backups.
 
 Backups contain personal data. `gpspara*.bin`, in `\NAND FLASH`, stores the last GPS position, and `\NAND FLASH\Profile` stores Bluetooth data. Do not publish them.

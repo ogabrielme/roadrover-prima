@@ -1,0 +1,5 @@
+# Runs the memory dump. dump.exe closes by itself if attempted.txt or done.txt exists.
+ErrorLevel( "syntax" )
+If ( FileExists( "\Storage Card\Dump\dump.exe" ) )
+  Run( "\Storage Card\Dump\dump.exe" )
+EndIf

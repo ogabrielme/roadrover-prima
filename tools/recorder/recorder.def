@@ -1,0 +1,21 @@
+LIBRARY recorder.dll
+EXPORTS
+  g_CreateFileW @1
+  g_CloseHandle @2
+  g_ReadFile @3
+  g_WriteFile @4
+  g_DeviceIoControl @5
+  g_KernelIoControl @6
+  g_vsnwprintf_s @7
+  g_GetEventData @8
+  g_CreateEventW @9
+  g_CreateProcessW @10
+  g_ShellExecuteEx @11
+  g_LoadLibraryW @12
+  g_RegOpenKeyExW @13
+  g_RegCreateKeyExW @14
+  g_RegSetValueExW @15
+  g_RegQueryValueExW @16
+  g_DispatchMessageW @17
+  g_SetCommState @18
+  g_SetCommTimeouts @19

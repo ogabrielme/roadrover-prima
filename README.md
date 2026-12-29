@@ -28,9 +28,12 @@ This repository documents the hardware interfaces and serial protocols used by t
 | [Audio](docs/audio.md): source selection, volume, equalizer, SAF7741 registers | Available |
 | [Video](docs/video.md): source switching, reverse camera, TW88 | Available |
 | [Firmware archive index](docs/firmware-archive.md): system images, interfaces, documents and tools | Available |
-| Serial, I2C and GPIO recorder | Planned |
-| Internal memory dumper | Planned |
-| Firmware analysis scripts | Planned |
+| [Recorder](tools/recorder/README.md): serial, I2C and GPIO traffic of `Manager.exe` | Available |
+| [Memory dump](tools/memory_dump/README.md): internal disk and raw NAND chip | Available |
+| [File collector](tools/file_collector/README.md): internal files, registry and system information | Available |
+| [Firmware scripts](tools/firmware/README.md): system images, `Manager.exe` and `LANG.DLL` | Available |
+
+Requirements, build instructions and test status of the tools are in [tools](tools/README.md).
 
 ## Tested hardware
 

@@ -1,0 +1,5 @@
+# Runs the file collector. collector.exe closes by itself if done.txt exists.
+ErrorLevel( "syntax" )
+If ( FileExists( "\Storage Card\Collector\collector.exe" ) )
+  Run( "\Storage Card\Collector\collector.exe" )
+EndIf

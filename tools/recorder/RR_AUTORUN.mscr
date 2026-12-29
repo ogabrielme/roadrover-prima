@@ -1,0 +1,30 @@
+# Closes Manager.exe and runs the patched copy, recorded.exe, from the card. If it does not stay open, runs the unpatched copy.
+# This script writes to the card only.
+ErrorLevel( "syntax" )
+If ( FileExists( "\Storage Card\Recorder\I9\recorded.exe" ) )
+  WriteFile( "\Storage Card\Recorder\script.txt", "started^NL^", TRUE )
+  SleepMessage( 8, "Manager.exe will be closed.", "Recorder", TRUE )
+  If ( ProcExists( "recorded.exe" ) )
+    Kill( "recorded.exe" )
+  EndIf
+  If ( ProcExists( "manager.exe" ) )
+    Kill( "manager.exe" )
+  EndIf
+  Sleep( 3000 )
+  If ( ProcExists( "manager.exe" ) )
+    WriteFile( "\Storage Card\Recorder\script.txt", "Manager.exe did not close^NL^", TRUE )
+    Message( "Manager.exe did not close. Turn off the ignition, remove the card and restart.", "Recorder" )
+  Else
+    SleepMessage( 12, "Manager.exe closed. The recorder starts in 12 seconds.", "Recorder", TRUE )
+    WriteFile( "\Storage Card\Recorder\script.txt", "running recorded.exe^NL^", TRUE )
+    Run( "\Storage Card\Recorder\I9\recorded.exe" )
+    Sleep( 20000 )
+    If ( ProcExists( "recorded.exe" ) )
+      WriteFile( "\Storage Card\Recorder\script.txt", "recorded.exe is running^NL^", TRUE )
+    Else
+      WriteFile( "\Storage Card\Recorder\script.txt", "recorded.exe closed, running the unpatched copy^NL^", TRUE )
+      Run( "\Storage Card\Recorder\I9\manager.exe" )
+      Message( "The recorder did not start. Turn off the ignition, remove the card and restart.", "Recorder" )
+    EndIf
+  EndIf
+EndIf
