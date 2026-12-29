@@ -137,6 +137,17 @@ Packages marked with `_format_` contain a file that erases the internal storage 
 | `MCUUpdate_STM8.exe` | MCU programming tool, STM8 | 175 KB | `855f85704a8ce5f8cc4c08f278456e9f` | [Dropbox](https://www.dropbox.com/sh/1izojfu265nj74u/AABJwu6O3Bth3AUYyTh04Fkva?dl=0) |
 | `Focus3.rar` | Ford Focus 3 | 116 KB | `7d7d15d2520752b74eb35c194aafbe7b` | [4pda](https://4pda.to/forum/dl/post/2212394/Focus3.rar) |
 
+### Analysis
+
+12 programs from 10 of these archives, in Motorola S-record format, were read without being executed. Results:
+
+- The processor is an STM8, from the vector table at `8000` and the project extension `.sm8`. The debug messages mention a CAN controller.
+- The bytes of the [frame format](mcu-protocol.md#frame-format), `FF`, `AA`, `BB` and `55`, appear in the code that handles the serial port. The list of commands was not identified.
+- They belong to the platforms `D2272`, `D7029`, `D7041` and `D8030`. The version is written as `VD22CD1.36`, while the tested unit reports `I60LERI7NSH3R--V1.10` `[car]`.
+- According to the debug messages, the MCU itself draws the on-screen menus, tunes the radio and controls the audio and video chips: TDA7419, BD37534, TW8816, TEF6624 and TEF6646.
+
+These programs were therefore not used to complete the command list of the tested unit. The processor of the tested unit was not identified. An STM8 is likely `[hypothesis]`.
+
 ## Documents
 
 | File | Notes | Size | MD5 | Source |

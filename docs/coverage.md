@@ -17,52 +17,52 @@ The lists of commands and messages come from a search of the whole `Manager.exe`
 
 | | Confirmed | Code | Partial | Unknown | Total |
 |---|---|---|---|---|---|
-| [Commands from the MCU](#commands-from-the-mcu) | 6 | 12 | 28 | 2 | 48 |
-| [Commands to the MCU](#commands-to-the-mcu) | 5 | 8 | 18 | 0 | 31 |
+| [Commands from the MCU](#commands-from-the-mcu) | 7 | 33 | 8 | 0 | 48 |
+| [Commands to the MCU](#commands-to-the-mcu) | 8 | 15 | 8 | 0 | 31 |
 | [Bluetooth requests](#bluetooth-requests) | 13 | 12 | 1 | 2 | 28 |
-| [Bluetooth events](#bluetooth-events) | 22 | 5 | 8 | 1 | 36 |
-| **Total** | 46 | 37 | 55 | 5 | 143 |
+| [Bluetooth events](#bluetooth-events) | 23 | 7 | 6 | 0 | 36 |
+| **Total** | 51 | 67 | 23 | 2 | 143 |
 
 ## Commands from the MCU
 
-Details in [MCU protocol](mcu-protocol.md#commands-from-the-mcu).
+Details in [MCU protocol](mcu-protocol.md#commands-from-the-mcu) and [Vehicle data](vehicle-data.md).
 
 | Command | Function | Status | Missing |
 |---|---|---|---|
-| `02` | Power | Partial | When it is sent, and its values |
-| `04` | Factory test request | Partial | Tests 1 to 15 |
+| `02` | Shutdown request | Code | When it is sent |
+| `04` | Factory test request | Partial | Effect of tests 4, 5, 12, 14 and 15 |
 | `20` | Mute request | Confirmed | Values other than `00` were not observed |
 | `23` | Audio source changed | Code | |
 | `24` | Video source changed | Code | |
-| `25` | Radio status | Partial | Meaning of the 4 bytes |
-| `26` | Parameter | Partial | Only parameter `50` was observed. Meaning of most numbers |
+| `25` | Radio status | Code | |
+| `26` | Parameter | Confirmed | Only parameter `50` was observed. Function of `11` |
 | `27` | Outside temperature | Code | |
-| `28` | Climate control | Partial | Meaning of each bit |
-| `29` | Doors | Partial | Position of each bit |
-| `2A` | Vehicle settings, second format | Partial | Meaning of each item |
-| `2B` | Tire pressure | Partial | Format |
-| `2C` | | Unknown | 2 bytes |
-| `2D` | Trip computer, by item | Partial | Units |
-| `2E` | | Unknown | 1 byte |
-| `2F` | Steering angle `[hypothesis]` | Partial | Function and unit |
-| `30` | Range, refueling and consumption | Partial | Units |
-| `31`, `32` | Trips A and B | Partial | Units |
-| `34` | Vehicle settings | Partial | Meaning of each bit |
-| `36` | Vehicle alerts | Partial | List of alerts |
+| `28` | Climate control | Code | |
+| `29` | Doors | Code | |
+| `2A` | Vehicle settings, second format | Partial | Meaning of each item, which depends on the vehicle |
+| `2B` | Tire pressure | Partial | Meaning of each alarm. Other sensor types |
+| `2C` | Seat belts and airbag | Code | Which value means fastened |
+| `2D` | Trip computer, by item | Code | |
+| `2E` | Automatic parking | Code | |
+| `2F` | Steering angle `[hypothesis]` | Partial | Function and unit. Not used by `Manager.exe` 2.99.0 |
+| `30` | Range, refueling and consumption | Code | |
+| `31`, `32` | Trips A and B | Code | |
+| `34` | Vehicle settings | Code | One bit |
+| `36` | Vehicle alerts | Code | |
 | `37`–`39` | Text of the factory display | Code | |
-| `3A` | State of the factory audio sources | Partial | Format of each source |
-| `3B` | Parking sensors | Partial | Position of each sensor |
+| `3A` | State of the factory audio sources | Partial | Content of each source |
+| `3B` | Parking sensors | Code | |
 | `3C` | Play a sound | Code | |
-| `3E` | Telephone of the vehicle | Partial | List of states |
-| `40` | Factory amplifier | Partial | Meaning of each byte |
-| `41`, `42` | Consumption | Partial | Units |
-| `43` | Trip computer | Partial | Units |
-| `44` | Text, 18 characters | Partial | Function |
-| `45` | Climate control, second format | Partial | Format |
+| `3E` | Telephone of the vehicle | Code | |
+| `40` | Factory amplifier | Partial | The two options after the adjustments |
+| `41`, `42` | Consumption | Code | |
+| `43` | Trip computer | Code | |
+| `44` | Vehicle identification number | Code | |
+| `45` | Climate control, second format | Code | |
 | `46` | Compass | Code | |
-| `49` | Energy flow of hybrid vehicles | Partial | Meaning of each byte |
-| `4A` | Hook state | Partial | Values |
-| `4B` | Ford SYNC | Partial | Messages |
+| `49` | Energy flow of hybrid vehicles | Code | |
+| `4A` | Touch panel taken over or returned | Code | |
+| `4B` | Ford SYNC | Partial | Messages `50`, `52`, `53` and `78` |
 | `81` | Ignition | Confirmed | Values other than `02` |
 | `84` | Steering wheel key | Confirmed | Long press |
 | `85` | Analog input | Code | |
@@ -76,38 +76,38 @@ Details in [MCU protocol](mcu-protocol.md#commands-from-the-mcu).
 
 ## Commands to the MCU
 
-Details in [MCU protocol](mcu-protocol.md#commands-to-the-mcu).
+Details in [MCU protocol](mcu-protocol.md#commands-to-the-mcu) and [Vehicle data](vehicle-data.md).
 
 | Command | Function | Status | Missing |
 |---|---|---|---|
-| `01` | Touch position `[hypothesis]` | Partial | Function and unit |
+| `01` | Touch position `[hypothesis]` | Partial | Confirmation |
 | `02` | Power off | Confirmed | Values other than `02` |
-| `04` | Factory test reply | Partial | Data of each test |
+| `04` | Factory test reply | Partial | Effect of tests 4, 5, 12, 14 and 15 |
 | `08` | Open a source | Confirmed | |
-| `09` | Control a source | Partial | Other actions, `05` to `22` |
-| `0A` | Track information | Partial | Values of the first 3 bytes |
+| `09` | Control a source | Confirmed | 8 actions without a name. Only `00` and `05` were observed |
+| `0A` | Track information | Partial | Types `04` and `10` |
 | `0B` | Track title | Code | |
 | `0C` | Track type | Code | |
 | `11` | Backlight | Code | |
-| `15` | Volume of a source | Partial | List of sources |
-| `18` | On-screen indicators | Partial | List of items |
+| `15` | Volume of a source | Code | 3 sources without a name |
+| `18` | On-screen indicators | Partial | Item `02` |
 | `19` | On-screen buttons | Partial | List of buttons |
 | `1A` | Touch position | Code | |
 | `20` | Mute | Code | |
 | `23` | Audio source | Confirmed | Remaining values |
 | `24` | Video source | Confirmed | Values `05` and `07`–`0A` |
-| `25` | Radio | Partial | `02` and the meaning of the option bits |
-| `26` | Parameter | Partial | Meaning of most numbers |
-| `2A` | Vehicle settings, second format | Partial | Meaning of each item |
+| `25` | Radio | Confirmed | Option bit 3. Seek was not observed |
+| `26` | Parameter | Confirmed | Only parameter `0A` was observed. Function of `27` |
+| `2A` | Vehicle settings, second format | Partial | Meaning of each item, which depends on the vehicle |
 | `2B` | Request tire pressure | Partial | Difference between `04` and `05` |
-| `33` | Trip computer `[hypothesis]` | Partial | Function |
-| `34` | Vehicle settings | Partial | Meaning of each bit |
-| `35` | Button of the factory display | Partial | List of buttons |
-| `3D` | Telephone of the vehicle | Partial | List of actions |
-| `45` | Climate control | Partial | List of items |
+| `33` | Clear the trip computer | Code | |
+| `34` | Vehicle settings | Code | One bit |
+| `35` | Button of the factory display | Code | 10 buttons without a name |
+| `3D` | Telephone of the vehicle | Code | |
+| `45` | Climate control | Code | |
 | `46` | GPS heading and compass calibration | Code | |
 | `47` | Next turn of the navigation | Partial | List of turns |
-| `4B` | Ford SYNC | Partial | List of buttons |
+| `4B` | Ford SYNC | Code | 4 buttons without a name |
 | `50` | Request the firmware version | Confirmed | Payloads other than `5C` |
 | `93` | Date and time | Code | |
 | `95` | Color of the button lights | Code | |
@@ -160,7 +160,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `0409` | Phone signal level | Confirmed | |
 | `040A` | Roaming `[hypothesis]` | Partial | Confirmation |
 | `040B` | Phone battery level | Confirmed | |
-| `040D` | Call list entry | Partial | Position of each field |
+| `040D` | Call list entry | Code | One word |
 | `040F` | Voice assistant state | Confirmed | |
 | `0410` | Call audio | Confirmed | |
 | `0412` | End of call `[hypothesis]` | Partial | Confirmation |
@@ -168,12 +168,12 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `0427` | Phone book data | Confirmed | |
 | `0428` | Phone book download finished | Confirmed | |
 | `0435`–`0437` | Audio stream started, closed and suspended | Confirmed | |
-| `0450` | Control button from the phone | Partial | Payload |
+| `0450` | Control button from the phone | Code | |
 | `0451`–`0453` | Track metadata | Confirmed | |
 | `0454` | AVRCP notification | Confirmed | 3 words |
 | `0455` | Playback position | Confirmed | |
-| `0459` | Audio stream format | Partial | Words other than the sample rate |
-| `045E` | | Unknown | |
+| `0459` | Audio stream format | Partial | Confirmation of the words other than the sample rate |
+| `045E` | Reply to a control button | Confirmed | Difference between `1` and `2` |
 | `0555` | Name of the device being paired | Confirmed | |
 | `0556` | Pairing result | Confirmed | |
 | `0557` | Profile state | Confirmed | |
@@ -201,7 +201,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `I2C1:` | `48` | `R2S`, input selector used when the AKM is absent | Partial | Model and registers. Other models |
 | `I2C1:` | `52` | | Unknown | 8-byte block at register `80`. Other models |
 | `I2C2:` | `1F` | Audio codec, used for navigation | Partial | Model. Register `0C` only |
-| | | MCU | Unknown | Model and firmware. No backup |
+| | | MCU | Unknown | Model and firmware. No backup. [Other models](firmware-archive.md#analysis) use an STM8 |
 
 ## Interfaces
 
@@ -219,11 +219,13 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | GPIO 0,7, 2,5 and 2,8 | Confirmed | |
 | GPIO 0,6, 2,0, 2,4, 2,6, 2,7, 2,17 and 2,18 | Partial | [Function of some pins](hardware.md#gpio) |
 | Panel buttons | Confirmed | Power button |
-| Settings file `Audio.ini` | Partial | Function of some options |
+| Settings file `Audio.ini` | Partial | 3 options without a name |
 | DVD player and TV receiver | Unknown | Not analyzed |
 
 ## Next steps
 
-1. Complete the items marked as partial that only depend on the code.
-2. Analyze the firmware of the MCU of other models, listed in the [firmware archive index](firmware-archive.md).
-3. Test on the head unit only what remains open, one item at a time, with commands that `Manager.exe` sends on the same model.
+The items still open depend on hardware or files that are not available, or on tests:
+
+1. Test on the head unit what remains open, one item at a time, with commands that `Manager.exe` sends on the same model.
+2. Record the traffic of other vehicles, especially those with a CAN decoder. The [recorder](../tools/recorder/README.md) can be used for this.
+3. Obtain the firmware of the MCU of this model. The [programs of other models](firmware-archive.md#analysis) do not apply to it.

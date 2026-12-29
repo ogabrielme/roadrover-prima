@@ -85,7 +85,7 @@ Example, next track on device 1:
 | `0405` | Caller number | 2 words, number | `[code 000531d4]` |
 | `0409` | Phone signal level | Device, level | `[car]` |
 | `040B` | Phone battery level | Device, level | `[car]` |
-| `040D` | Call list entry | 6 words, number. Includes direction and state | `[code 0005323c]` |
+| `040D` | Call list entry | Device, position in the list, direction (`0` incoming, `1` outgoing), state, `1` if part of a conference, 1 word not identified, number | `[code 0005323c]` |
 | `040F` | Voice assistant state | `0` opened, `4` closed by the phone | `[car]` |
 | `0410` | Call audio | Device, `0` opened or `1` closed | `[car]` |
 | `0426` | Phone book download started | Device, 3 words | `[car]` |
@@ -94,13 +94,14 @@ Example, next track on device 1:
 | `0435` | Audio stream started | Device | `[car]` |
 | `0436` | Audio stream closed | Device | `[car]` |
 | `0437` | Audio stream suspended | Device | `[car]` |
-| `0450` | Control button from the phone | | `[code]` |
+| `0450` | Control button from the phone | Device, command, with the values of `0050`. Only written to the debug log | `[code 000535bc, 0006474c]` |
 | `0451` | Metadata started | Number of items | `[car]` |
 | `0452` | Metadata data | Device, length, bytes | `[car]` |
 | `0453` | Metadata finished | | `[car]` |
 | `0454` | AVRCP notification | Device, event, `0` current or `1` changed, value, 3 words | `[car]` |
 | `0455` | Playback position | Device, duration (2 words), position (2 words), `1` if playing | `[car]` |
-| `0459` | Audio stream format | 7 words. Includes the sample rate: `AC44` is 44,100 Hz | `[car]` |
+| `045E` | Reply of the phone to a control button | Device, result. See [Control buttons](#control-buttons) | `[car]` |
+| `0459` | Audio stream format | Device, `0`, `0035`, sample rate, `3`, `4`, `0010`. `AC44` is 44,100 Hz. The other values match an SBC stream with a bitpool of 53, joint stereo and 16 blocks `[hypothesis]` | `[car]` |
 | `0555` | Name of the device being paired | | `[car]` |
 | `0556` | Pairing result | Device, `0` on success | `[car]` |
 | `0557` | Profile state | Device, `0` connected, `2` failed or `3` disconnected, profile | `[car]` |
@@ -120,7 +121,6 @@ The following events are received but ignored by `Manager.exe`, so their meaning
 | `0402` | `7` to `E` | About 0.7 s after `0435` | Volume set by the phone, from 0 to 15 |
 | `040A` | `0` | After connecting HFP, together with `0409` and `040B` | Roaming, the HFP indicator between signal and battery |
 | `0412` | `0` | In all 8 occurrences, within 0.3 s of the reply to `0004` | End of the call requested by the head unit |
-| `045E` | `1` | During music playback | |
 | `0561` | `1` | Before and after connecting each profile | State of the radio link |
 | `0562` | `0`, `0180`, `0320` | Any time while connected | Interval of the low-power mode, in units of 0.625 ms |
 
@@ -289,14 +289,22 @@ Pairing can be started from the phone without any request from the head unit. Th
 
 ## Music
 
-Commands for `0050` `[car]`:
+### Control buttons
 
-| Command | Function |
-|---|---|
-| `06` | Play |
-| `0A` | Pause |
-| `0C` | Next |
-| `0E` | Previous |
+Commands for `0050`, also used in `0450`. Each button has a press and a release code `[code 0006474c]`. The press codes of play, pause, next and previous were used on the tested unit, without sending the release `[car]`.
+
+| Press | Release | Button | Press | Release | Button |
+|---|---|---|---|---|---|
+| `00` | `01` | Volume up | `0C` | `0D` | Next |
+| `02` | `03` | Volume down | `0E` | `0F` | Previous |
+| `04` | `05` | Mute | `10` | | Next group |
+| `06` | `07` | Play | `11` | | Previous group |
+| `08` | `09` | Stop | `12` | `13` | Fast forward |
+| `0A` | `0B` | Pause | `14` | `15` | Rewind |
+
+The phone answers each command with `045E` `[car]`. In about 300 commands, the result was `1` in most cases, after 0.17 s (median), and `2` in 38 cases, after 0.05 s. The command took effect with both. `0` was received twice, 1.5 s and 2 s after the command.
+
+### Notifications
 
 AVRCP notifications (`0454`):
 
@@ -394,6 +402,6 @@ Memory exhaustion is a possible cause `[hypothesis]`. To avoid interruptions, li
 - Meaning of the events ignored by `Manager.exe`
 - Function of `0053`, which returns success without a visible effect
 - Meaning of the first word of `000C`
-- Remaining words of `0159` replies, `0426`, `0454` and `0459`
+- Remaining words of `0159` replies, `0426` and `0454`
 - Behavior of incoming calls
 - Payloads of the ROM variant, which were not compared

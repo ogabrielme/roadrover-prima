@@ -183,6 +183,24 @@ Audio settings are stored in `\NAND FLASH\Profile\Audio.ini` `[code 000adb74]`:
 
 Each source set contains bass, mid, treble, −1, 24, the equalizer preset and 10 bands. The SAF7741 uses 9 of them.
 
+The options are `[code 000b2674]`:
+
+| Options | Function |
+|---|---|
+| `A000`–`A002` | Loudness, bass frequency, treble frequency |
+| `A003`, `A004` | Gain |
+| `A005` | Bluetooth volume |
+| `A006`–`A00A` | Subwoofer: enabled, frequency, cutoff frequency, gain, phase |
+| `A00B`–`A00E` | Center: enabled, frequency, cutoff frequency, gain |
+| `A010`–`A017` | SRS: control, mode, front bass, front focus, rear bass, rear focus, subwoofer bass, center focus |
+| `A019`–`A029` | Volume of each source: navigation, Bluetooth, Bluetooth music, radio, auxiliary input, iPod, DVD, AV input, TV, not named, disc changer, not named, chime, not named, USB, digital radio, iPod |
+| `A02C`–`A02E` | Key beep, key tone volume, chime volume |
+| `A02F`–`A033` | Audio channel, mixer, fade in, ASL, parametric equalizer |
+| `A035`–`A038` | Surround, PremiDIA, Dolby, listening position |
+| `A039`–`A03B` | CenterPoint, AudioPilot, media volume while the rear camera is shown |
+
+`A00F`, `A018` and `A034` have no name in this list. The options shown depend on the model.
+
 ## Open questions
 
 - Left and right assignment of the speaker delays
