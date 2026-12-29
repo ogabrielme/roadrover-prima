@@ -1,0 +1,148 @@
+# Hardware
+
+Source tags (`[car]`, `[code]`, `[hypothesis]`) are defined in the [README](../README.md#conventions). Function addresses refer to `Manager.exe` 2.99.0. Chip addresses, registers and control codes are hexadecimal.
+
+## Platform
+
+| Component | Details | Source |
+|---|---|---|
+| Processor | SiRF Prima, ARM11 | `[car]` |
+| Memory | 199 MB visible to Windows, about 134 MB free with `Manager.exe` running | `[car]` |
+| Operating system | Windows CE 6.0 build 3122, BSP `PrimaCE6EVB_Rel9.04.5.10` | `[car]` |
+| Display | 800×480, RGB565, 60 Hz, resistive touch | `[car]` |
+| Board | `PT1.2-MV1.0-SW860A-R` (case label) | `[car]` |
+
+The system image includes MortScript, `explorer.exe` and an OpenGL ES library (`libGLES_CM.dll`, not tested). It does not include `cmd.exe` `[car]`.
+
+## Storage
+
+| Path | Contents | Size |
+|---|---|---|
+| `\StaticStore` | Factory application, in `I9` | 93 MB |
+| `\NAND FLASH` | Settings | 102 MB |
+| `\iNAND` | User media, on a separate device (`DSK2:`) | 3,772 MB |
+| `\Storage Card` | SD card | |
+| `\USB Disk` | USB mass storage | |
+
+`\StaticStore` and `\NAND FLASH` share one NAND chip (`DSK1:`) with Windows and the registry. The chip has 2,048 blocks of 128 KB. Windows exposes 127,488 sectors of 2,048 bytes and hides 56 blocks `[car]`, which likely hold the bootloader and the boot logo `[hypothesis]`.
+
+Sequential read throughput `[car]`:
+
+| Device | MB/s |
+|---|---|
+| SD card | 4.7 |
+| `\StaticStore` | 10.9 |
+| USB mass storage, 256 KB requests | 13.7 |
+
+USB throughput is limited by the head unit. Each request takes at least 3 ms, so requests of 16 KB or less do not exceed 5.1 MB/s.
+
+## Serial ports
+
+| Port | Device | Parameters | Source |
+|---|---|---|---|
+| `COM0:` | Bluetooth module | 115200 8E1, BCSP | `[car]`, `[code 00065a3c]` |
+| `COM2:` | [MCU](mcu-protocol.md) | 38400 8N1 | `[car]`, `[code 0001f458]` |
+| `COM3:` | iPod | 19200 | `[car]` |
+| `COM8:` | GPS receiver | Shared through `gpsapi.dll` and `COM1:` | `[car]` |
+
+`Manager.exe` opens `COM0:` and `COM2:` for exclusive access. Other programs can only open them after it is closed.
+
+## I2C
+
+| Bus | Address (7-bit) | Device | Source |
+|---|---|---|---|
+| `I2C1:` | `10` | AKM, audio input selector | `[code 001e4968]` |
+| `I2C1:` | `1C` | SAF7741, audio DSP and radio | `[code 001e8e6c]` |
+| `I2C1:` | `45` | TW88, video | `[car]` |
+| `I2C1:` | `6C` | TDA7801, amplifier | `[car]` |
+| `I2C2:` | `1A` | Audio converter | `[car]` |
+| `I2C2:` | `10`, `11` | Apple authentication coprocessor, probed by `Manager.exe`. No response on the tested unit | `[code 001d1344]`, `[car]` |
+
+Transfers use `DeviceIoControl` with control code `220004`. The input buffer is `NULL`, and the 60-byte request below is passed as the output buffer `[code 0019ed74, 0019eed8, 0019f3d4]`. All fields are 32 bits wide.
+
+| Offset (decimal) | Field |
+|---|---|
+| 0 | Address with the write bit: `address << 1` |
+| 4 | Address with the read bit: `address << 1 \| 1` |
+| 8 | Pointer to the read sequence, or `NULL` |
+| 12 | Read sequence length |
+| 16 | Pointer to the write sequence, or `NULL` |
+| 20 | Write sequence length |
+| 24 | Reserved, 16 bytes, zero |
+| 40 | Clock in Hz |
+| 44 | Register. The least significant byte is sent first |
+| 48 | Direction: 0 write, 1 read |
+| 52 | Pointer to the data |
+| 56 | Data length |
+
+The sequence describes the bus signals of each step and depends on the register width:
+
+| Register width | Clock | Write sequence | Read sequence | Used by |
+|---|---|---|---|---|
+| 8 bits | 100 kHz | `A1 23 64` | `A1 63 A2 54` | All others |
+| 24 bits | 200 kHz | `A1 23 23 23 64` | `A1 23 23 23 A2 54` | SAF7741 |
+
+A successful return does not confirm that the device received the data: writes sent to the wrong bus also completed without error `[car]`.
+
+## GPIO
+
+GPIO is accessed through `RDO1:` with control code `220404` and four 32-bit values: group, pin, direction (1 output, 0 input) and level `[code 0019e838, 0019e89c]`.
+
+| Group | Pin | Function | Source |
+|---|---|---|---|
+| 0 | 7 | Backlight. Output low turns it off, input turns it on. Touch remains active while off | `[code 001a3a24, 001a39e8]`, `[car]` |
+| 2 | 5 | Audio path: 1 external input, 0 Windows | `[car]` |
+| 2 | 8 | Mute: 1 muted, 0 unmuted | `[code 001a3960, 001a39a8]`, `[car]` |
+
+## Panel buttons
+
+Panel buttons are reported by Windows, not by the MCU. The named event `Roadrover_Key_Event` is signaled on each change, and `GetEventData` (`coredll.dll`, ordinal 1527) returns a 32-bit value: channel in the upper 16 bits, value in the lower 16 bits. `FFF` indicates release `[code 0019e92c, 0007a3b0]`.
+
+Values and ranges below are decimal and come from the `I60LE` table at `003b5400`:
+
+| Channel | Value | Accepted range | Button |
+|---|---|---|---|
+| 1 | 1 / 2 | | Left knob, next / previous |
+| 2 | 1 / 2 | | Right knob, volume up / down |
+| 3 | 4 | 0–50 | Eject |
+| 3 | 122 | 60–180 | Menu |
+| 3 | 239 | 190–500 | Play / pause |
+| 3 | 844 | 550–950 | Bluetooth |
+| 4 | 122 | 0–300 | Navigation |
+| 4 | 602 | 310–750 | Sound settings |
+
+- The value repeats every 115 ms while a button is held `[car]`. `Manager.exe` detects a long press at the 13th repetition `[code 0007a3b0]`.
+- Each knob event is one step. Steps can arrive 30 ms apart, and the event only holds the latest value, so the waiting thread needs high priority `[car]`.
+- The power button was not tested.
+
+## GPS
+
+Position data is available through the standard GPS Intermediate Driver: `GPSOpenDevice` and `GPSGetPosition`, with a version 1 `GPS_POSITION` structure of 344 bytes `[code 0012982c, 0012a448]`.
+
+The first date reported after a cold start can be 1,024 weeks in the past, due to the GPS week number rollover. It was corrected 1 to 58 s later `[car]`. Dates should be validated before use.
+
+## Rear connectors
+
+Labels printed on the case `[car]`:
+
+| No. | Label |
+|---|---|
+| 1 | `Front Cam.In` |
+| 2 | `Ext.MIC In` |
+| 3 | `4CH Audio Out` |
+| 4 | `Middle/Bass` |
+| 5 | `AVIN1/Ext.TV In` |
+| 6 | `Ext.Comm.Port (Uart)` |
+| 7 | `SWC_AD1/2`, `AUX IN`, `CAN2`, `BRAKE` |
+| 8 | `IPOD` |
+| 9 | `V.Out` |
+| 10 | `USB` |
+| 11 | `Rear Cam.In` |
+
+## CarPlay feasibility
+
+Wired CarPlay directly on the head unit is not practical on the tested hardware:
+
+- The Apple authentication coprocessor did not respond on either address `[car]`.
+- Software decoding of H.264 High profile with CABAC at 800×480 reached 6 to 11 frames per second, including color conversion and display `[car]`.
+- The bundled decoders, `h264decdll.dll` and `voH264Dec.dll`, do not contain CABAC tables `[code]`.

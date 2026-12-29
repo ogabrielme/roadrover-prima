@@ -13,7 +13,7 @@ This repository documents the hardware interfaces and serial protocols used by t
 | `COM0:` | CSR BlueCore5 Bluetooth module | 115200 8E1, BCSP |
 | `COM2:` | Vehicle microcontroller (MCU) | 38400 8N1 |
 | `COM3:` | iPod | 19200 |
-| `COM8:` | GPS receiver, shared through `gpsapi.dll` | |
+| `COM8:` | GPS receiver | Shared through `gpsapi.dll` |
 | `I2C1:`, `I2C2:` | Audio and video chips | 100 kHz, 200 kHz for the SAF7741 |
 | `RDO1:` | Processor GPIO | |
 
@@ -21,10 +21,13 @@ This repository documents the hardware interfaces and serial protocols used by t
 
 | Topic | Status |
 |---|---|
-| MCU protocol: steering wheel buttons, reverse gear, lights, power | Planned |
+| [Hardware](docs/hardware.md): storage, serial ports, I2C, GPIO, panel buttons, GPS | Available |
+| [MCU protocol](docs/mcu-protocol.md): steering wheel buttons, reverse gear, lights, power | Available |
+| [Boot process and recovery](docs/boot-and-recovery.md): autorun, custom software, backup | Available |
 | Bluetooth protocol: calls, phone book, music control, track metadata | Planned |
-| Audio routing and reverse camera | Planned |
-| Boot process, SD card autorun and recovery | Planned |
+| Audio: routing, volume, SAF7741 registers | Planned |
+| Video: source switching, reverse camera, TW88 | Planned |
+| Firmware archive index | Planned |
 | Serial, I2C and GPIO recorder | Planned |
 | Internal memory dumper | Planned |
 | Firmware analysis scripts | Planned |
