@@ -4,8 +4,6 @@ Reverse engineering of Roadrover car head units based on the SiRF Prima platform
 
 This repository documents the hardware interfaces and serial protocols used by the factory application, `Manager.exe`, and provides tools to capture, dump and analyze them. It is intended for repair, research and the development of replacement software.
 
-**Status:** work in progress. Documents and tools are being added.
-
 ## Hardware interfaces
 
 | Interface | Device | Parameters |
@@ -17,26 +15,31 @@ This repository documents the hardware interfaces and serial protocols used by t
 | `I2C1:`, `I2C2:` | Audio and video chips | 100 kHz, 200 kHz for the SAF7741 |
 | `RDO1:` | Processor GPIO | |
 
-## Contents
+## Documentation
 
-| Topic | Status |
+| Document | Contents |
 |---|---|
-| [Hardware](docs/hardware.md): storage, serial ports, I2C, GPIO, panel buttons, GPS | Available |
-| [MCU protocol](docs/mcu-protocol.md): steering wheel buttons, reverse gear, lights, power | Available |
-| [Boot process and recovery](docs/boot-and-recovery.md): autorun, custom software, backup | Available |
-| [Bluetooth protocol](docs/bluetooth-protocol.md): calls, phone book, music control, track metadata | Available |
-| [Audio](docs/audio.md): source selection, volume, equalizer, SAF7741 registers | Available |
-| [Video](docs/video.md): source switching, reverse camera, TW88 | Available |
-| [Analyzing `Manager.exe`](docs/analyzing-manager.md): method, starting points and a complete example | Available |
-| [Firmware archive index](docs/firmware-archive.md): system images, interfaces, documents and tools | Available |
-| [Recorder](tools/recorder/README.md): serial, I2C and GPIO traffic of `Manager.exe` | Available |
-| [Memory dump](tools/memory_dump/README.md): internal disk and raw NAND chip | Available |
-| [File collector](tools/file_collector/README.md): internal files, registry and system information | Available |
-| [Firmware scripts](tools/firmware/README.md): system images, `Manager.exe` and `LANG.DLL` | Available |
-| [Ghidra scripts](tools/ghidra/README.md): function names and decompilation | Available |
-| [Examples](examples/README.md): C code for the MCU, BCSP, I2C and GPIO | Available |
+| [Hardware](docs/hardware.md) | Storage, serial ports, I2C, GPIO, panel buttons, GPS |
+| [MCU protocol](docs/mcu-protocol.md) | Steering wheel buttons, reverse gear, illumination, power |
+| [Bluetooth protocol](docs/bluetooth-protocol.md) | Calls, phone book, music control, track metadata |
+| [Audio](docs/audio.md) | Source selection, volume, equalizer, SAF7741 registers |
+| [Video](docs/video.md) | Source switching, reverse camera, TW88 registers |
+| [Boot process and recovery](docs/boot-and-recovery.md) | Autorun, custom software, backup, recovery |
+| [Analyzing `Manager.exe`](docs/analyzing-manager.md) | Method, starting points and a complete example |
+| [Firmware archive index](docs/firmware-archive.md) | System images, interface packages and documents available on third-party sites |
 
-Requirements, build instructions and test status of the tools are in [tools](tools/README.md).
+## Tools
+
+| Tool | Purpose |
+|---|---|
+| [Recorder](tools/recorder/README.md) | Records the serial, I2C and GPIO traffic of `Manager.exe` |
+| [Memory dump](tools/memory_dump/README.md) | Copies the internal disk and the raw NAND chip |
+| [File collector](tools/file_collector/README.md) | Copies the internal files, the registry and system information |
+| [Firmware scripts](tools/firmware/README.md) | Read system images, `Manager.exe` and `LANG.DLL` |
+| [Ghidra scripts](tools/ghidra/README.md) | Name functions and decompile `Manager.exe` |
+| [Examples](examples/README.md) | C code for the MCU, Bluetooth transport, I2C and GPIO |
+
+Not every tool was tested on the head unit in its current version. Requirements, build instructions and test status are in [tools](tools/README.md) and [examples](examples/README.md).
 
 ## Tested hardware
 
@@ -51,6 +54,8 @@ Requirements, build instructions and test status of the tools are in [tools](too
 
 Testing was limited to this unit. Commands, addresses and chips may differ on other models and firmware versions.
 
+Corrections and results from other models can be reported in the [issues](https://github.com/ogabrielme/roadrover-prima/issues). Do not attach memory dumps, recordings or files from the manufacturer: they contain personal data or copyrighted material.
+
 ## Conventions
 
 Each finding is tagged with its source:
@@ -58,7 +63,7 @@ Each finding is tagged with its source:
 | Tag | Meaning |
 |---|---|
 | `[car]` | Observed on the head unit |
-| `[code]` | Derived from static analysis of `Manager.exe`, with the function address when available |
+| `[code]` | Derived from static analysis of the factory software, mainly `Manager.exe`, with the function address when available |
 | `[hypothesis]` | Not verified |
 
 ## Safety
@@ -72,7 +77,7 @@ Each finding is tagged with its source:
 
 ## Legal
 
-This repository contains no firmware, binaries or decompiled code from the manufacturer. Tools that require these files operate on a copy extracted from the user's own device.
+This repository contains no firmware, binaries or decompiled code from the manufacturer. Tools that require these files operate on copies supplied by the user.
 
 This project is not affiliated with or endorsed by Roadrover, Mitsubishi Motors or any other company mentioned. All trademarks belong to their respective owners.
 

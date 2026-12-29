@@ -24,7 +24,20 @@ The system image includes MortScript, `explorer.exe` and an OpenGL ES library (`
 | `\Storage Card` | SD card | |
 | `\USB Disk` | USB mass storage | |
 
-`\StaticStore` and `\NAND FLASH` share one NAND chip (`DSK1:`) with Windows and the registry. The chip has 2,048 blocks of 128 KB. Windows exposes 127,488 sectors of 2,048 bytes and hides 56 blocks `[car]`, which likely hold the bootloader and the boot logo `[hypothesis]`.
+`\StaticStore` and `\NAND FLASH` share one NAND chip (`DSK1:`) with Windows and the registry. The chip has 2,048 blocks of 128 KB. Windows exposes 127,488 sectors of 2,048 bytes, equivalent to 1,992 blocks, and hides the other 56 `[car]`.
+
+Start of the raw chip, from a [memory dump](../tools/memory_dump/README.md) of the tested unit `[car]`:
+
+| Blocks | Contents |
+|---|---|
+| 0–7 | First stage loader (`NBOOT v8.1`), one copy per block |
+| 8–11 | Table of contents of the loader (`NTOC`), one per block |
+| 12–13 | Bootloader (EBOOT) |
+| 14–19 | Empty |
+| 20–25 | Boot logo, 800×480, RGB565, without a header |
+| 26 onwards | Start of the area exposed as `DSK1:` |
+
+The remaining hidden blocks are likely reserved to replace defective ones `[hypothesis]`.
 
 Sequential read throughput `[car]`:
 
