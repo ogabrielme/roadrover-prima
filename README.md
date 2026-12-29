@@ -27,7 +27,7 @@ This repository documents the hardware interfaces and serial protocols used by t
 | [Bluetooth protocol](docs/bluetooth-protocol.md): calls, phone book, music control, track metadata | Available |
 | [Audio](docs/audio.md): source selection, volume, equalizer, SAF7741 registers | Available |
 | [Video](docs/video.md): source switching, reverse camera, TW88 | Available |
-| Firmware archive index | Planned |
+| [Firmware archive index](docs/firmware-archive.md): system images, interfaces, documents and tools | Available |
 | Serial, I2C and GPIO recorder | Planned |
 | Internal memory dumper | Planned |
 | Firmware analysis scripts | Planned |
