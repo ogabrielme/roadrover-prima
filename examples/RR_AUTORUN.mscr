@@ -1,0 +1,10 @@
+# Closes Manager.exe and runs the MCU listener from the card.
+ErrorLevel( "syntax" )
+If ( FileExists( "\Storage Card\Listener\listener.exe" ) )
+  SleepMessage( 8, "Manager.exe will be closed.", "MCU listener", TRUE )
+  If ( ProcExists( "manager.exe" ) )
+    Kill( "manager.exe" )
+  EndIf
+  Sleep( 3000 )
+  Run( "\Storage Card\Listener\listener.exe" )
+EndIf

@@ -6,6 +6,7 @@
 | [memory_dump](memory_dump/README.md) | Head unit | Dumps the internal disk and the raw NAND chip |
 | [file_collector](file_collector/README.md) | Head unit | Copies the internal files, the registry and system information |
 | [firmware](firmware/README.md) | PC | Reads system images, `Manager.exe` and `LANG.DLL` |
+| [ghidra](ghidra/README.md) | PC | Names functions and decompiles `Manager.exe` in Ghidra |
 | [simulator](simulator/wince.py) | PC | Partial Windows CE used to test the tools above |
 
 No tool in this directory sends its own commands to the MCU, the Bluetooth module or the audio and video chips.

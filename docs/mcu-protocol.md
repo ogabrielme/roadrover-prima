@@ -103,7 +103,7 @@ Names are taken from strings in `Manager.exe` `[code 000a9c84]`.
 | `11` | `CMD_BACK_LIGHT` | `00` off, `7F` on. Not observed: the tested unit controls the backlight through [GPIO](hardware.md#gpio) | `[code 000acf18]` |
 | `20` | `CMD_MUTE` | `00` unmute, `01` mute. Not observed | `[code 000ad49c]` |
 | `23` | `CMD_AUDIO_SWITCH` | `00` none, `01` Windows, `02` DVD, `03` radio, `05` phone, `07` TV, `0E` Bluetooth | `[car]` |
-| `24` | `CMD_VIDEO_SWITCH` | `01` Windows, `04` TV, `06` rear camera. Not observed: `00` none, `02` DVD, `03` AV input | `[car]`, `[code 000ace1c]` |
+| `24` | `CMD_VIDEO_SWITCH` | `01` Windows, `04` TV, `06` rear camera. Not observed: `00` none, `02` DVD, `03` AV input. `05` and `07`–`0A` are also used, for unidentified sources | `[car]`, `[code 000ace1c]` |
 | `25` | `CMD_RADIO` | See below | `[car]` |
 | `26` | `CMD_PARAM` | Number, value. `0A 01` is sent when the DVD source opens. Parameter `00` is the volume on some models | `[car]`, `[code]` |
 | `50` | | `5C`, requests the firmware version | `[car]`, `[code 0001f458]` |

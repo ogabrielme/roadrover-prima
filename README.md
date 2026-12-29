@@ -27,11 +27,14 @@ This repository documents the hardware interfaces and serial protocols used by t
 | [Bluetooth protocol](docs/bluetooth-protocol.md): calls, phone book, music control, track metadata | Available |
 | [Audio](docs/audio.md): source selection, volume, equalizer, SAF7741 registers | Available |
 | [Video](docs/video.md): source switching, reverse camera, TW88 | Available |
+| [Analyzing `Manager.exe`](docs/analyzing-manager.md): method, starting points and a complete example | Available |
 | [Firmware archive index](docs/firmware-archive.md): system images, interfaces, documents and tools | Available |
 | [Recorder](tools/recorder/README.md): serial, I2C and GPIO traffic of `Manager.exe` | Available |
 | [Memory dump](tools/memory_dump/README.md): internal disk and raw NAND chip | Available |
 | [File collector](tools/file_collector/README.md): internal files, registry and system information | Available |
 | [Firmware scripts](tools/firmware/README.md): system images, `Manager.exe` and `LANG.DLL` | Available |
+| [Ghidra scripts](tools/ghidra/README.md): function names and decompilation | Available |
+| [Examples](examples/README.md): C code for the MCU, BCSP, I2C and GPIO | Available |
 
 Requirements, build instructions and test status of the tools are in [tools](tools/README.md).
 
