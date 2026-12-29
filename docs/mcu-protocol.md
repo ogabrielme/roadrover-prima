@@ -53,7 +53,7 @@ Dispatched by `000aa7e8`.
 | `27`–`49`, `4B` | Vehicle-specific data | See [Vehicle-specific data](#vehicle-specific-data) | `[code]` |
 | `4A` | Touch panel | `01` the touch panel is taken over, `00` it is returned to `Manager.exe`. Not observed | `[code 0001f674, 0019e3f4, 0019e474]` |
 | `81` | Ignition (ACC) | `02` when the key is turned off. See [Power off](#power-off). `05` and `06` have no effect. Other values resume the rear screens | `[car]` for `02`, `[code 0001f674, 0001c0b8]` |
-| `84` | Steering wheel key | Key code, count. The count is `00` for short presses | `[car]` |
+| `84` | Steering wheel key | Key code, count. The count was always `00`, also while a key is held. See [Steering wheel keys](#steering-wheel-keys) | `[car]` |
 | `85` | Analog input | Channel, value. Not observed | `[code]` |
 | `8A` | Disc player status | Media, item, value. Items include title, track, time and disc type. Not observed | `[code]` |
 | `90` | Handbrake | 1 byte. See [Handbrake](#handbrake) | `[car]` |
@@ -100,8 +100,15 @@ Payload of command `84` `[car]`, `[code 0001cd18]`:
 | `06` | Mode |
 | `20` | Next |
 | `21` | Previous |
+| `40` | Next, held. Fast forward in `Manager.exe` |
+| `41` | Previous, held. Rewind in `Manager.exe`. Not observed `[code]` |
 
-Each press generates a single frame. Example, next track:
+A short press generates a single frame. While a key is held, the frame is repeated about every 110 ms, and no frame is sent when it is released `[car]`:
+
+- Volume down repeats `02`.
+- Next sends `40` instead of `20`, and repeats it.
+
+Example, next track:
 
 ```
 FF AA 84 02 20 00 A6

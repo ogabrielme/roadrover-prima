@@ -51,9 +51,9 @@ Example, next track on device 1:
 | `0001` | Stop | None | `[code 00062b90]` |
 | `0003` | Dial | Device, `0`, number | `[car]`, `[code 00065610]` |
 | `0004` | End call | Device | `[car]` |
-| `0005` | Answer call | Device | `[code]` |
-| `0006` | Reject call | Device | `[code]` |
-| `0007` | Send DTMF | Device, character | `[code 000656f4]` |
+| `0005` | Answer call | Device | `[car]` |
+| `0006` | Reject call | Device | `[car]` |
+| `0007` | Send DTMF | Device, character | `[car]`, `[code 000656f4]` |
 | `0008` | Transfer call audio | Device | `[car]`, `[code 00056e7c]` |
 | `000C` | Volume | 2 words. `Manager.exe` sends `1`, `D` and `2`, `F` | `[code 00052c10]` |
 | `000F` | Voice assistant | Device, `0` to open | `[car]`, `[code 00051560]` |
@@ -80,14 +80,16 @@ Example, next track on device 1:
 
 | Type | Event | Payload | Source |
 |---|---|---|---|
-| `0403` | Incoming call | | `[code]` |
+| `0402` | Call volume set by the phone | Device, volume from `0` to `F`. See [Incoming calls](#incoming-calls). Ignored by `Manager.exe` | `[car]` |
+| `0403` | Ring | Device. Repeated about every 3 s while the phone rings | `[car]` |
 | `0404` | Call state | Device, [state](#calls) | `[car]` |
-| `0405` | Caller number | 2 words, number | `[code 000531d4]` |
+| `0405` | Caller number | Device, length in bytes, number in UTF-16. Follows each `0403` | `[car]`, `[code 000531d4]` |
 | `0409` | Phone signal level | Device, level | `[car]` |
 | `040B` | Phone battery level | Device, level | `[car]` |
 | `040D` | Call list entry | Device, position in the list, direction (`0` incoming, `1` outgoing), state, `1` if part of a conference, 1 word not identified, number | `[code 0005323c]` |
 | `040F` | Voice assistant state | `0` opened, `4` closed by the phone | `[car]` |
 | `0410` | Call audio | Device, `0` opened or `1` closed | `[car]` |
+| `0412` | Call ended by `0004` | Device, `0`. Not sent when the call is rejected or ended by the other side. Ignored by `Manager.exe` | `[car]` |
 | `0426` | Phone book download started | Device, 3 words | `[car]` |
 | `0427` | Phone book data | Device, length, bytes | `[car]` |
 | `0428` | Phone book download finished | Device, `0` | `[car]` |
@@ -118,11 +120,9 @@ The following events are received but ignored by `Manager.exe`, so their meaning
 
 | Type | Values | Observations `[car]` | Possible meaning `[hypothesis]` |
 |---|---|---|---|
-| `0402` | `7` to `E` | About 0.7 s after `0435` | Volume set by the phone, from 0 to 15 |
 | `040A` | `0` | After connecting HFP, together with `0409` and `040B` | Roaming, the HFP indicator between signal and battery |
-| `0412` | `0` | In all 8 occurrences, within 0.3 s of the reply to `0004` | End of the call requested by the head unit |
-| `0561` | `1` | Before and after connecting each profile | State of the radio link |
-| `0562` | `0`, `0180`, `0320` | Any time while connected | Interval of the low-power mode, in units of 0.625 ms |
+| `0561` | `1` | While profiles are being connected. Not sent when the connection is lost | Authentication or encryption of the radio link |
+| `0562` | `0`, `0180`, `0320` | `0180` after 4 to 30 s without other messages. `0` when a call arrives or music starts | Interval of the low-power mode, in units of 0.625 ms |
 
 ## ROM variant
 
@@ -358,7 +358,24 @@ Call state, used in `0404` and `040D` `[code 00064674]`:
 - `000F` with `0` opens the voice assistant of the phone. With `1`, it returned `19` `[car]`.
 - Some voice applications appear as outgoing calls. For these, `0004` did not end the session, and `0008` moved the audio to the phone with no way to bring it back `[car]`.
 
-Incoming calls were not tested.
+### Incoming calls
+
+Sequence observed with an iPhone `[car]`:
+
+1. `0404` with `1`, in some cases `0402` with `1` and, 0.3 to 0.6 s later, `0410` with `0`. The audio channel opens before the call is answered.
+2. About 3 s after the first event, `0403` and `0405`, repeated about every 3 s. The number was received with and without the country code.
+3. The next events depend on the action:
+
+| Action | Events |
+|---|---|
+| Answer, `0005` | `0205`, `0404` with `4` after 0.1 s, `0402` with the call volume |
+| End the answered call, `0004` | `0204`, `0412`, `0410` with `1`. No `0404` with `0` was received |
+| Reject, `0006` | `0206`, `0404` with `0`, `0410` with `1` |
+| The caller gives up | `0404` with `0`, `0410` with `1` |
+
+- During the call, the volume buttons of the phone generate `0402`, one step at a time. After `0435`, when music starts, `0402` was always `E`.
+- `0008` moved the audio to the phone (`0410` with `1`) and, sent again, back to the vehicle (`0410` with `0`). The call state did not change.
+- The [result](#result-codes) was `0` for `0007` and `0008`, and `1` for `0004`, `0005` and `0006`.
 
 ## Phone book
 
@@ -403,5 +420,4 @@ Memory exhaustion is a possible cause `[hypothesis]`. To avoid interruptions, li
 - Function of `0053`, which returns success without a visible effect
 - Meaning of the first word of `000C`
 - Remaining words of `0159` replies, `0426` and `0454`
-- Behavior of incoming calls
 - Payloads of the ROM variant, which were not compared

@@ -19,9 +19,9 @@ The lists of commands and messages come from a search of the whole `Manager.exe`
 |---|---|---|---|---|---|
 | [Commands from the MCU](#commands-from-the-mcu) | 7 | 33 | 8 | 0 | 48 |
 | [Commands to the MCU](#commands-to-the-mcu) | 8 | 15 | 8 | 0 | 31 |
-| [Bluetooth requests](#bluetooth-requests) | 13 | 12 | 1 | 2 | 28 |
-| [Bluetooth events](#bluetooth-events) | 23 | 7 | 6 | 0 | 36 |
-| **Total** | 51 | 67 | 23 | 2 | 143 |
+| [Bluetooth requests](#bluetooth-requests) | 16 | 9 | 1 | 2 | 28 |
+| [Bluetooth events](#bluetooth-events) | 27 | 5 | 4 | 0 | 36 |
+| **Total** | 58 | 62 | 21 | 2 | 143 |
 
 ## Commands from the MCU
 
@@ -64,7 +64,7 @@ Details in [MCU protocol](mcu-protocol.md#commands-from-the-mcu) and [Vehicle da
 | `4A` | Touch panel taken over or returned | Code | |
 | `4B` | Ford SYNC | Partial | Messages `50`, `52`, `53` and `78` |
 | `81` | Ignition | Confirmed | Values other than `02` |
-| `84` | Steering wheel key | Confirmed | Long press |
+| `84` | Steering wheel key | Confirmed | |
 | `85` | Analog input | Code | |
 | `8A` | Disc player status | Code | |
 | `90` | Handbrake | Partial | Only the value `01` was observed |
@@ -122,9 +122,9 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#requests). *Name* is the t
 | `0001` | `SHUTDOWN` | Code | |
 | `0003` | `OUTGOING_CALL` | Confirmed | |
 | `0004` | `TERMINATE_CALL` | Confirmed | |
-| `0005` | `ACCEPT_INCOMING_CALL` | Code | |
-| `0006` | `REJECT_INCOMING_CALL` | Code | |
-| `0007` | `SEND_DTMF` | Code | |
+| `0005` | `ACCEPT_INCOMING_CALL` | Confirmed | |
+| `0006` | `REJECT_INCOMING_CALL` | Confirmed | |
+| `0007` | `SEND_DTMF` | Confirmed | |
 | `0008` | `TOGGLE_AUDIO` | Confirmed | |
 | `000C` | `SET_VOLUME` | Partial | Meaning of the first word |
 | `000F` | `HFP_VOICE_RECOGNITION_CONTROL` | Confirmed | |
@@ -153,17 +153,17 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 
 | Type | Event | Status | Missing |
 |---|---|---|---|
-| `0402` | Volume set by the phone `[hypothesis]` | Partial | Confirmation |
-| `0403` | Incoming call | Code | |
+| `0402` | Call volume set by the phone | Confirmed | |
+| `0403` | Ring | Confirmed | |
 | `0404` | Call state | Confirmed | |
-| `0405` | Caller number | Code | |
+| `0405` | Caller number | Confirmed | |
 | `0409` | Phone signal level | Confirmed | |
 | `040A` | Roaming `[hypothesis]` | Partial | Confirmation |
 | `040B` | Phone battery level | Confirmed | |
 | `040D` | Call list entry | Code | One word |
 | `040F` | Voice assistant state | Confirmed | |
 | `0410` | Call audio | Confirmed | |
-| `0412` | End of call `[hypothesis]` | Partial | Confirmation |
+| `0412` | Call ended by `0004` | Confirmed | |
 | `0426` | Phone book download started | Confirmed | 3 words |
 | `0427` | Phone book data | Confirmed | |
 | `0428` | Phone book download finished | Confirmed | |
@@ -183,7 +183,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `055B` | Discovered device | Code | |
 | `055C` | Module version | Confirmed | |
 | `055D` | Paired device changed | Confirmed | |
-| `0561` | State of the radio link `[hypothesis]` | Partial | Confirmation |
+| `0561` | Authentication or encryption of the radio link `[hypothesis]` | Partial | Confirmation |
 | `0562` | Interval of the low-power mode `[hypothesis]` | Partial | Confirmation |
 
 ## Chips
