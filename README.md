@@ -24,9 +24,9 @@ This repository documents the hardware interfaces and serial protocols used by t
 | [Hardware](docs/hardware.md): storage, serial ports, I2C, GPIO, panel buttons, GPS | Available |
 | [MCU protocol](docs/mcu-protocol.md): steering wheel buttons, reverse gear, lights, power | Available |
 | [Boot process and recovery](docs/boot-and-recovery.md): autorun, custom software, backup | Available |
-| Bluetooth protocol: calls, phone book, music control, track metadata | Planned |
-| Audio: routing, volume, SAF7741 registers | Planned |
-| Video: source switching, reverse camera, TW88 | Planned |
+| [Bluetooth protocol](docs/bluetooth-protocol.md): calls, phone book, music control, track metadata | Available |
+| [Audio](docs/audio.md): source selection, volume, equalizer, SAF7741 registers | Available |
+| [Video](docs/video.md): source switching, reverse camera, TW88 | Available |
 | Firmware archive index | Planned |
 | Serial, I2C and GPIO recorder | Planned |
 | Internal memory dumper | Planned |
