@@ -280,6 +280,7 @@ Commands `6805` (panic) and `6806` (fault) return the reason of the last unexpec
 - `0557` reports the outcome of each request. Shortly after startup, requests can fail within 0.4 to 0.7 s. Retrying after 0.5 s is sufficient `[car]`.
 - Only one HFP connection attempt can be active. A second `015D` returns `11` `[car]`.
 - When the phone does not respond, the attempt fails after 5 to 29 s `[car]`.
+- When requested as soon as HFP connects, AVRCP usually connects in 0.4 to 1 s. In one of 12 connections, it took 30 s, after the unit had been off for about 10 s `[car]`.
 - `Manager.exe` disconnects profiles in the order A2DP, PBAP, HFP `[code 00054e24]`.
 - Before deleting a connected device, `Manager.exe` disconnects it and waits 1 s `[code 00053780]`.
 
@@ -327,7 +328,7 @@ Request `0051` `[car]`:
 | Device and seven zeros | All available attributes |
 | Device, count, attribute identifiers, padded to 8 words | Selected attributes. Only the first two are returned |
 
-The response is `0251`, `0451`, one or more `0452` and `0453`, followed by `0455`. If no track is available, only `0251` and `0453` are sent.
+The response is `0251`, `0451`, one or more `0452` and `0453`, followed by `0455`. If no track is available, only `0251` and `0453` are sent. This also occurs for a few seconds when the phone resumes a paused track right after connecting: requests sent up to 2.9 s after event `2` with `1` had no data, and a request sent after event `2` with `0` returned the title, 6.8 s after the music started. The same occurred when the music resumed after the voice assistant `[car]`.
 
 The data in `0452` is split into chunks of up to 112 bytes. After reassembly, each attribute has the following format, in big-endian order as defined by AVRCP:
 

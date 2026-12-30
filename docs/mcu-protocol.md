@@ -43,7 +43,7 @@ Dispatched by `000aa7e8`.
 
 | Command | Function | Payload | Source |
 |---|---|---|---|
-| `02` | Shutdown request | 1 byte, ignored. `Manager.exe` saves its state, waits 1 s and answers `02 02`. Not observed | `[code 0001f674, 0001c04c]` |
+| `02` | Power button | `02` when the unit is turned off by the button. `Manager.exe` ignores the value, saves its state, waits 1 s and answers `02 02`. See [Power off](#power-off) | `[car]`, `[code 0001f674, 0001c04c]` |
 | `04` | Factory test request | Test number, length, data. See [Factory tests](#factory-tests). Not observed | `[code 000fcbfc]` |
 | `20` | Mute request | `00` restore audio, other values mute. `00` is sent when the engine starts | `[car]` |
 | `23` | Audio source changed | 1 byte | `[code]` |
@@ -116,9 +116,18 @@ FF AA 84 02 20 00 A6
 
 ### Power off
 
-When the key is turned off, the MCU sends `FF AA 81 01 02 82` five times and the plain text `STATUS_SLEEP\r\n` every 100 ms until power is cut. The observed time between the first frame and power loss was 1.9 s `[car]`. The text is not framed, so the parser must resynchronize on `FF`. `DVD OPEN\r\n` was also received in this form, when the disc player was opened `[car]`.
+The unit is turned off by the key or by the power button. The MCU repeats a frame and sends the plain text `STATUS_SLEEP\r\n` every 100 ms until power is cut `[car]`:
 
-`Manager.exe` responds with command `02`, payload `02`, once per second `[car]`.
+| Cause | Frame | Repetitions |
+|---|---|---|
+| Key | `FF AA 81 01 02 82` | 5 |
+| Power button | `FF AA 02 01 02 01` | 10, in the only recording |
+
+In most recordings, data was still being received 3.4 to 4 s after the first frame. Others ended earlier, after as little as 0.2 s, possibly because the last writes to the card were lost `[hypothesis]`. State should therefore be saved on the first frame. In both cases, the unit starts from the beginning when it is turned on again `[car]`.
+
+The text is not framed, so the parser must resynchronize on `FF`. `DVD OPEN\r\n` was also received in this form, when the disc player was opened `[car]`.
+
+When the key is turned off, `Manager.exe` responds with command `02`, payload `02`, once per second. Power is cut even without a response `[car]`.
 
 ### Handbrake
 
@@ -299,7 +308,5 @@ Test numbers are decimal. `2`, `3` and `10` are reported as not supported.
 
 ## Open questions
 
-- Frame sent by the power button
-- Conditions under which the MCU sends `02`
 - Effect of `11`, `20` and `93` on the tested unit
 - Functions marked as not identified. See [Coverage](coverage.md)

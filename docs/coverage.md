@@ -17,11 +17,11 @@ The lists of commands and messages come from a search of the whole `Manager.exe`
 
 | | Confirmed | Code | Partial | Unknown | Total |
 |---|---|---|---|---|---|
-| [Commands from the MCU](#commands-from-the-mcu) | 7 | 33 | 8 | 0 | 48 |
+| [Commands from the MCU](#commands-from-the-mcu) | 8 | 32 | 8 | 0 | 48 |
 | [Commands to the MCU](#commands-to-the-mcu) | 8 | 15 | 8 | 0 | 31 |
 | [Bluetooth requests](#bluetooth-requests) | 16 | 9 | 1 | 2 | 28 |
 | [Bluetooth events](#bluetooth-events) | 27 | 5 | 4 | 0 | 36 |
-| **Total** | 58 | 62 | 21 | 2 | 143 |
+| **Total** | 59 | 61 | 21 | 2 | 143 |
 
 ## Commands from the MCU
 
@@ -29,7 +29,7 @@ Details in [MCU protocol](mcu-protocol.md#commands-from-the-mcu) and [Vehicle da
 
 | Command | Function | Status | Missing |
 |---|---|---|---|
-| `02` | Shutdown request | Code | When it is sent |
+| `02` | Power button | Confirmed | Values other than `02` |
 | `04` | Factory test request | Partial | Effect of tests 4, 5, 12, 14 and 15 |
 | `20` | Mute request | Confirmed | Values other than `00` were not observed |
 | `23` | Audio source changed | Code | |
@@ -218,7 +218,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | I2C and GPIO drivers | Confirmed | |
 | GPIO 0,7, 2,5 and 2,8 | Confirmed | |
 | GPIO 0,6, 2,0, 2,4, 2,6, 2,7, 2,17 and 2,18 | Partial | [Function of some pins](hardware.md#gpio) |
-| Panel buttons | Confirmed | Power button |
+| Panel buttons | Confirmed | |
 | Settings file `Audio.ini` | Partial | 3 options without a name |
 | DVD player and TV receiver | Unknown | Not analyzed |
 

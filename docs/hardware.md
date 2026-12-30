@@ -154,7 +154,7 @@ Values and ranges below are decimal and come from the `I60LE` table at `003b5400
 
 - The value repeats every 115 ms while a button is held `[car]`. `Manager.exe` detects a long press at the 13th repetition `[code 0007a3b0]`.
 - Each knob event is one step. Steps can arrive 30 ms apart, and the event only holds the latest value, so the waiting thread needs high priority `[car]`.
-- The power button was not tested.
+- The power button is reported by the MCU, with command [`02`](mcu-protocol.md#power-off) `[car]`.
 
 ## GPS
 
