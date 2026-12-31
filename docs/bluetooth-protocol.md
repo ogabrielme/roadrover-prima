@@ -100,8 +100,8 @@ Example, next track on device 1:
 | `0451` | Metadata started | Number of items | `[car]` |
 | `0452` | Metadata data | Device, length, bytes | `[car]` |
 | `0453` | Metadata finished | | `[car]` |
-| `0454` | AVRCP notification | Device, event, `0` current or `1` changed, value, 3 words | `[car]` |
-| `0455` | Playback position | Device, duration (2 words), position (2 words), `1` if playing | `[car]` |
+| `0454` | AVRCP notification | Device, event, `0` current or `1` changed, value in 8 bytes. See [Notifications](#notifications) | `[car]` |
+| `0455` | Playback position | Device, duration (2 words), position (2 words), [playback state](#notifications) | `[car]` |
 | `045E` | Reply of the phone to a control button | Device, result. See [Control buttons](#control-buttons) | `[car]` |
 | `0459` | Audio stream format | Device, `0`, `0035`, sample rate, `3`, `4`, `0010`. `AC44` is 44,100 Hz. The other values match an SBC stream with a bitpool of 53, joint stereo and 16 blocks `[hypothesis]` | `[car]` |
 | `0555` | Name of the device being paired | | `[car]` |
@@ -265,7 +265,7 @@ The address, sent first, is omitted.
 
 ### Diagnostics
 
-Commands `6805` (panic) and `6806` (fault) return the reason of the last unexpected restart when sent with type `0`. After the restarts described in [Known issues](#known-issues), `6805` returned `44` `[car]`.
+Commands `6805` (panic) and `6806` (fault) return the reason of the last unexpected restart when sent with type `0`. After the restarts described in [Known issues](#known-issues), `6805` returned `44`. In one case, it still returned `44` after a later restart with `4002`. On other startups, it returned `2E` or varying values `[car]`.
 
 ## Connection
 
@@ -307,17 +307,18 @@ The phone answers each command with `045E` `[car]`. In about 300 commands, the r
 
 ### Notifications
 
-AVRCP notifications (`0454`):
+AVRCP notifications (`0454`) `[car]`:
 
 | Event | Value |
 |---|---|
-| `1` | Playback state: `1` playing, `2` paused |
-| `2` | Track changed |
+| `1` | Playback state, in the first word: `0` stopped, `1` playing, `2` paused |
+| `2` | Track identifier. Zeros in most cases, `FFFFFFFFFFFFFFFF` when no track is selected |
 
+- No other event was received `[car]`.
 - Notifications only start after a request is sent to AVRCP (`0050` or `0051`). `0051` was reliable; `0050` was not when sent immediately after connecting `[car]`.
 - `0435` does not imply that music is playing: the stream can open while the phone is paused. Use event `1` instead `[car]`.
 - Phones confirmed play in 0.15 to 0.3 s and pause in 0.6 to 0.7 s `[car]`.
-- After event `2` with `1` (changed), the next change is only reported once event `2` with `0` (current) is received, usually 1 to 4 s later. Track changes in this interval are not reported `[car]`.
+- After an event with `1` (changed), the next change is only reported once the same event is received with `0` (current). Changes in this interval are not reported. For event `2`, the interval was 1.1 s (median of 323), up to 3.2 s in 90% of cases and 7.1 s at most `[car]`.
 
 ### Track metadata
 
@@ -328,19 +329,36 @@ Request `0051` `[car]`:
 | Device and seven zeros | All available attributes |
 | Device, count, attribute identifiers, padded to 8 words | Selected attributes. Only the first two are returned |
 
-The response is `0251`, `0451`, one or more `0452` and `0453`, followed by `0455`. If no track is available, only `0251` and `0453` are sent. This also occurs for a few seconds when the phone resumes a paused track right after connecting: requests sent up to 2.9 s after event `2` with `1` had no data, and a request sent after event `2` with `0` returned the title, 6.8 s after the music started. The same occurred when the music resumed after the voice assistant `[car]`.
+The response is `0251`, `0451`, one or more `0452` and `0453`, followed by `0455`. If no track is available, the attributes have length 0 and `0455` contains zeros `[car]`.
 
 The data in `0452` is split into chunks of up to 112 bytes. After reassembly, each attribute has the following format, in big-endian order as defined by AVRCP:
 
 | Size | Field |
 |---|---|
-| 4 | Attribute: `1` title, `2` artist, `3` album, `4` track number, `7` duration in ms |
+| 4 | Attribute: `1` title, `2` artist, `3` album, `4` track number, `5` number of tracks, `6` genre, `7` duration in ms |
 | 2 | Character set: `6A`, UTF-8 |
 | 2 | Length |
 | *n* | Text |
 
 - Shortly after a track change, the phone can still return the previous title. This occurred in 7 of 11 requests sent within 12 ms and in none sent after 1.3 s `[car]`.
 - `0455` is only valid at the time it is received. Seeking on the phone does not generate an event `[car]`.
+- Attributes `5` and `6` had length 0 in all 36 replies that included them `[car]`.
+- Attribute `8`, the cover art handle of AVRCP 1.6, is not included in the reply to a request for all attributes `[car]`.
+
+#### Empty replies
+
+Some requests are answered only by `0251` and `0453`, without `0452`. The result depends on the state of the module when the request is sent. The table does not include 47 requests sent before the first notifications, 6 of them with empty replies `[car]`:
+
+| State | Requests | Empty replies |
+|---|---|---|
+| Events `1` and `2` last received with `0` | 3,252 | 2 |
+| Event `1` or `2` received with `1` less than 0.9 s before, and not yet with `0` | 316 | 5 |
+| Same, after 0.9 s | 193 | 48 |
+| Overlapping with another `0051` | 204 | 40 |
+
+- In 95 of all 101 empty replies, `0453` arrived within 0.1 s of `0251`. The module likely handles one AVRCP operation at a time, and requesting the next notification from the phone is one of them `[hypothesis]`.
+- In the other 6, `0453` arrived after about 4 s, likely a timeout `[hypothesis]`.
+- Empty replies count towards a [restart of the module](#known-issues). To avoid them, wait for `0453` before the next request and, after an event with `1`, for the same event with `0`.
 
 ## Calls
 
@@ -402,14 +420,18 @@ The response is `0227`, `0426`, several `0427` and `0428`. The reassembled data 
 
 ## Known issues
 
-**The module restarts after a number of metadata requests** `[car]`. The restart happens on a `0051` request, which receives no reply, and the phone reconnects after about 12 s. The counter is cleared by a restart.
+**The module restarts after 9 or 10 metadata replies of two types** `[car]`:
 
-| Request | Requests before the restart |
-|---|---|
-| All attributes | 8 to 9 |
-| Title and artist | 100 to 153 |
+- [Empty replies](#empty-replies)
+- Replies to requests for all attributes
 
-Memory exhaustion is a possible cause `[hypothesis]`. To avoid interruptions, limit requests to title and artist, and restart the module (`4002`) while no audio is playing.
+The two types are counted together, regardless of the time between them. The restart happens on the next `0051`, which receives no reply, and the phone reconnects after about 12 s. All 10 observed restarts followed this pattern.
+
+- Other replies are not counted. 2,000 requests for selected attributes, sent one at a time in less than 7 min, had one empty reply and did not cause a restart. In 1,922 of them, events `1` and `2` were last received with `0`. The other 78 were sent 0.2 to 0.8 s after an event with `1`.
+- Only a restart of the module clears the count. `0053` and reconnecting AVRCP do not.
+- The cause may be memory that the module does not release after these replies `[hypothesis]`.
+
+To avoid the restart, request selected attributes only, and prevent empty replies.
 
 **`0052` restarts the module** when sent with only the device as payload `[car]`. Do not use it.
 
@@ -420,5 +442,5 @@ Memory exhaustion is a possible cause `[hypothesis]`. To avoid interruptions, li
 - Meaning of the events ignored by `Manager.exe`
 - Function of `0053`, which returns success without a visible effect
 - Meaning of the first word of `000C`
-- Remaining words of `0159` replies, `0426` and `0454`
+- Remaining words of `0159` replies and `0426`
 - Payloads of the ROM variant, which were not compared

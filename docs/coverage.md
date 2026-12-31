@@ -170,7 +170,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `0435`–`0437` | Audio stream started, closed and suspended | Confirmed | |
 | `0450` | Control button from the phone | Code | |
 | `0451`–`0453` | Track metadata | Confirmed | |
-| `0454` | AVRCP notification | Confirmed | 3 words |
+| `0454` | AVRCP notification | Confirmed | |
 | `0455` | Playback position | Confirmed | |
 | `0459` | Audio stream format | Partial | Confirmation of the words other than the sample rate |
 | `045E` | Reply to a control button | Confirmed | Difference between `1` and `2` |
