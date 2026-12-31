@@ -19,7 +19,7 @@ This repository documents the hardware interfaces and serial protocols used by t
 
 | Document | Contents |
 |---|---|
-| [Hardware](docs/hardware.md) | Storage, serial ports, I2C, GPIO, panel buttons, GPS |
+| [Hardware](docs/hardware.md) | Storage, serial ports, USB, I2C, GPIO, panel buttons, GPS |
 | [MCU protocol](docs/mcu-protocol.md) | Steering wheel buttons, reverse gear, illumination, power, radio, parameters |
 | [Vehicle data](docs/vehicle-data.md) | Climate control, doors, trip computer, tires, parking sensors, Ford SYNC |
 | [Vehicle alerts](docs/vehicle-alerts.md) | Alert numbers sent by the vehicle |

@@ -215,6 +215,7 @@ Details in [Bluetooth protocol](bluetooth-protocol.md#events).
 | `COM3:` iPod | Unknown | Protocol not analyzed |
 | `COM8:` GPS | Confirmed | |
 | Optional serial ports | Partial | [Protocols of the devices](hardware.md#serial-ports) |
+| [USB client drivers](hardware.md#usb) | Confirmed | Notification of device removal |
 | I2C and GPIO drivers | Confirmed | |
 | GPIO 0,7, 2,5 and 2,8 | Confirmed | |
 | GPIO 0,6, 2,0, 2,4, 2,6, 2,7, 2,17 and 2,18 | Partial | [Function of some pins](hardware.md#gpio) |

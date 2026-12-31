@@ -71,6 +71,36 @@ Other devices can be connected to ports set in the `Config.ini` of `Manager.exe`
 | `tpms_com_port` | Tire pressure receiver, several models | Not analyzed | `[code 001314c8]` |
 | `dab_port` | Digital radio (DAB) | Not analyzed | `[code 0001e8a0]` |
 
+## USB
+
+The USB port is a high speed host `[car]`. Client drivers follow the Windows CE model and can be loaded from the SD card. In this section, `[code]` refers to `usbd.dll`, `bthusb.dll` and `btd.dll` of system version V1.74.
+
+A driver is a DLL that exports `USBDeviceAttach`, `USBInstallDriver` and `USBUnInstallDriver`. Its path is set in the value `DLL` of the following key, under `HKEY_LOCAL_MACHINE` `[car]`:
+
+```
+Drivers\USB\LoadClients\<vendor ID, in decimal>\Default\Default\<name>
+```
+
+- A key created with `REG_OPTION_VOLATILE` is sufficient. It remains only in memory and is not written to the internal storage `[car]`.
+- The key of the vendor takes precedence over the key of the device class `[car]`.
+- The table of functions passed to `USBDeviceAttach` has the order documented for [`USB_FUNCS`](https://learn.microsoft.com/en-us/previous-versions/windows/embedded/ee486704(v=winembedded.60)). Control, bulk and interrupt transfers were used on the tested unit `[code]`, `[car]`.
+- When a device is removed, `usbd.dll` cancels the pending transfers, for up to 10 s, before notifying the driver `[code]`. With two reads pending, a driver did not receive the notification `[car]`.
+
+The structures returned by `lpGetDeviceInfo` have the documented members, but the elements of three arrays are 4 bytes larger `[code]`, `[car]`:
+
+| Structure | Size of the documented members (decimal) | Size on the unit (decimal) |
+|---|---|---|
+| `USB_CONFIGURATION` | 28 | 32 |
+| `USB_INTERFACE` | 24 | 28 |
+| `USB_ENDPOINT` | 16 | 20 |
+
+### Bluetooth adapters
+
+A USB Bluetooth 5.3 adapter (Actions ATS2851, `10D7:B012`), powered by the port, answered standard HCI commands in about 15 ms, discovered devices and accepted connections from a phone. A driver loaded from the SD card was used. Pairing was not completed, because the test did not include an SDP server, and audio was not tested `[car]`.
+
+> [!CAUTION]
+> The registry assigns the Bluetooth driver of Windows, `bthusb.dll`, to all adapters of class `224_1_1` `[car]`. It uses `btd.dll`, which writes to the registry in the internal storage `[code]`. Register a driver for the vendor of the adapter before connecting it.
+
 ## I2C
 
 | Bus | Address (7-bit) | Device | Source |
